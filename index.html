@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="description" content="Radar Comercial — encontre estabelecimentos e organize oportunidades de prospecção.">
+  <title>Radar Comercial | Prospecção local</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Radar Comercial início">
+        <span class="brand-mark">R</span>
+        <span><strong>RADAR</strong><small>COMERCIAL</small></span>
+      </a>
+
+      <div class="sidebar-label">PROSPECÇÃO</div>
+      <button class="nav-item active" id="navSearch"><span>⌕</span> Buscar estabelecimentos</button>
+      <button class="nav-item" id="navSaved"><span>☆</span> Clientes salvos <b id="savedNavCount">0</b></button>
+
+      <div class="sidebar-card">
+        <div class="sidebar-card-icon">⌖</div>
+        <strong>Encontre novas oportunidades</strong>
+        <p>Pesquise negócios próximos, confira os dados disponíveis e organize seus contatos.</p>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span>Dados via OpenStreetMap</span>
+        <small>Versão 1.0</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="menuToggle" aria-label="Abrir menu">☰</button>
+          <div>
+            <div class="eyebrow">PROSPECÇÃO LOCAL</div>
+            <h1 id="pageTitle">Buscar estabelecimentos</h1>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span class="live-label"><i></i> Pesquisa em tempo real</span>
+          <button class="button button-secondary" id="locateBtn">◎ <span>Usar minha localização</span></button>
+        </div>
+      </header>
+
+      <section class="search-panel">
+        <div class="search-heading">
+          <div>
+            <h2>Encontre negócios na sua região</h2>
+            <p>Escolha uma categoria e uma distância para começar sua prospecção.</p>
+          </div>
+          <span class="source-pill">OPENSTREETMAP</span>
+        </div>
+        <div class="filters">
+          <label class="field field-category">
+            <span>O QUE VOCÊ PROCURA?</span>
+            <select id="category">
+              <option value="all">Todos os estabelecimentos</option>
+              <option value="restaurant">Restaurantes e lanchonetes</option>
+              <option value="shop">Lojas e comércio</option>
+              <option value="beauty">Salões e beleza</option>
+              <option value="health">Clínicas e saúde</option>
+              <option value="car">Oficinas e automotivo</option>
+              <option value="food">Mercados e alimentos</option>
+              <option value="professional">Serviços profissionais</option>
+              <option value="hotel">Hotéis e hospedagem</option>
+            </select>
+          </label>
+          <label class="field field-radius">
+            <span>RAIO DE BUSCA</span>
+            <select id="radius">
+              <option value="2000">2 km</option>
+              <option value="5000" selected>5 km</option>
+              <option value="10000">10 km</option>
+              <option value="20000">20 km</option>
+            </select>
+          </label>
+          <button class="button button-primary search-button" id="searchBtn"><span>⌕</span> Buscar negócios</button>
+        </div>
+        <div class="search-note" id="locationNote">Área inicial: São Luís, MA. Use sua localização para pesquisar ao seu redor.</div>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat-card"><span class="stat-icon blue">⌖</span><div><small>ENCONTRADOS</small><strong id="statFound">—</strong><em>nesta pesquisa</em></div></article>
+        <article class="stat-card"><span class="stat-icon green">◎</span><div><small>COM SITE CADASTRADO</small><strong id="statWeb">—</strong><em>nos dados encontrados</em></div></article>
+        <article class="stat-card"><span class="stat-icon amber">✆</span><div><small>COM TELEFONE</small><strong id="statPhone">—</strong><em>contato disponível</em></div></article>
+        <article class="stat-card"><span class="stat-icon purple">☆</span><div><small>CLIENTES SALVOS</small><strong id="statSaved">0</strong><em>na sua lista</em></div></article>
+      </section>
+
+      <section class="workspace">
+        <div class="map-panel panel">
+          <div class="panel-header">
+            <div><h3>Mapa de oportunidades</h3><p>Selecione um marcador para ver os detalhes</p></div>
+            <span class="map-counter" id="mapCounter">0 locais</span>
+          </div>
+          <div id="map" aria-label="Mapa de estabelecimentos"></div>
+          <div class="map-legend"><span><i class="legend-dot"></i> Estabelecimentos</span><span>© OpenStreetMap</span></div>
+        </div>
+
+        <div class="results-panel panel">
+          <div class="panel-header results-header">
+            <div><h3 id="resultsTitle">Resultados</h3><p id="resultsSubtitle">Os negócios encontrados aparecerão aqui</p></div>
+            <button class="text-button" id="exportBtn">↓ Exportar CSV</button>
+          </div>
+          <div class="list-tools">
+            <label class="mini-search"><span>⌕</span><input id="filterInput" type="search" placeholder="Filtrar resultados..."></label>
+            <select id="sortSelect" aria-label="Ordenar resultados"><option value="name">Nome (A–Z)</option><option value="distance">Mais próximos</option></select>
+          </div>
+          <div class="business-list" id="businessList">
+            <div class="empty-state"><div class="empty-icon">⌕</div><strong>Seu radar está pronto</strong><p>Escolha uma categoria e clique em “Buscar negócios” para encontrar estabelecimentos.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="disclaimer">O Radar Comercial consulta dados públicos do OpenStreetMap. A cobertura varia por região. Dados ausentes não significam que a empresa não possua site ou redes sociais.</footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <div class="modal-backdrop" id="detailBackdrop">
+    <section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailName">
+      <button class="modal-close" id="closeDetail" aria-label="Fechar">×</button>
+      <div class="detail-cover" id="detailCover"><span>PERFIL DO ESTABELECIMENTO</span></div>
+      <div class="detail-content">
+        <div class="detail-topline"><span class="category-tag" id="detailCategory">Estabelecimento</span><span class="site-status" id="detailSiteStatus">Site não identificado</span></div>
+        <h2 id="detailName">Nome do estabelecimento</h2>
+        <p class="detail-address" id="detailAddress"></p>
+        <div class="detail-actions" id="detailActions"></div>
+        <div class="detail-section"><h3>Informações encontradas</h3><div class="info-grid" id="detailInfo"></div></div>
+        <div class="detail-section"><h3>Presença digital</h3><div class="digital-links" id="digitalLinks"></div><p class="subtle-note">Os links são exibidos quando estão cadastrados nos dados consultados. Você também pode pesquisar informações adicionais na web.</p></div>
+        <div class="detail-bottom">
+          <button class="button button-primary" id="saveDetailBtn">☆ Salvar potencial cliente</button>
+          <a class="button button-secondary" id="mapsLink" target="_blank" rel="noopener">Abrir no Google Maps ↗</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/estabelecimentos.js"></script>
+  <script src="js/armazenamento.js"></script>
+  <script src="js/mapa.js"></script>
+  <script src="js/busca.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
